@@ -1,0 +1,62 @@
+spring:
+  server:
+    port: 8081
+  application:
+    name: user-service
+  main:
+    web-application-type: reactive  # explícito (WebFlux/Netty)
+  cloud:
+    config:
+      enabled: false
+    discovery:
+      enabled: false
+  config:
+    import: ""                       # anula cualquier import heredado
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka}
+    register-with-eureka: false
+    fetch-registry: false
+
+management:
+  tracing:
+    enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+  producer:
+    key-serializer: org.apache.kafka.common.serialization.StringSerializer
+    value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    properties:
+      spring.json.add.type.headers: false
+      spring.json.trusted.packages: "*"
+    acks: all
+    retries: 3
+    enable-idempotence: true
+    linger-ms: 5
+    batch-size: 16384
+
+  consumer:
+    group-id: demo-group
+    key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+    properties:
+      spring.json.trusted.packages: "*"
+    auto-offset-reset: earliest
+
+logging:
+  level:
+    org.apache.kafka.clients.NetworkClient: ERROR
+    org.apache.kafka.common.network.Selector: ERROR
+    org.apache.kafka.common.utils.AppInfoParser: ERROR
+    org.apache.kafka.clients.consumer.internals.ConsumerCoordinator: ERROR
+    org.apache.kafka.clients.Metadata: ERROR
+    org.apache.kafka: ERROR
+    kafka: ERROR
